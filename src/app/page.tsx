@@ -1,101 +1,172 @@
-import Image from "next/image";
+"use client";
+
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import Navbar from "@/components/Navbar";
+import CanvasSequence from "@/components/CanvasSequence";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  // --- STORY TELLING OPACITY MAPPINGS ---
+  
+  // 0 - 15%: HERO
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.1, 0.15], [1, 1, 0]);
+  const heroY = useTransform(scrollYProgress, [0, 0.15], [0, -50]);
+
+  // 15 - 40%: ENGINEERING REVEAL
+  const engOpacity = useTransform(scrollYProgress, [0.15, 0.2, 0.35, 0.4], [0, 1, 1, 0]);
+  const engY = useTransform(scrollYProgress, [0.15, 0.2, 0.35, 0.4], [50, 0, 0, -50]);
+
+  // 40 - 65%: NOISE CANCELLING
+  const ncOpacity = useTransform(scrollYProgress, [0.4, 0.45, 0.6, 0.65], [0, 1, 1, 0]);
+  const ncY = useTransform(scrollYProgress, [0.4, 0.45, 0.6, 0.65], [50, 0, 0, -50]);
+
+  // 65 - 85%: SOUND & UPSCALING
+  const soundOpacity = useTransform(scrollYProgress, [0.65, 0.7, 0.8, 0.85], [0, 1, 1, 0]);
+  const soundY = useTransform(scrollYProgress, [0.65, 0.7, 0.8, 0.85], [50, 0, 0, -50]);
+
+  // 85 - 100%: REASSEMBLY & CTA
+  const ctaOpacity = useTransform(scrollYProgress, [0.85, 0.9, 1], [0, 1, 1]);
+  const ctaY = useTransform(scrollYProgress, [0.85, 0.9, 1], [50, 0, 0]);
+
+  return (
+    <main className="relative bg-[#050505] text-white">
+      <Navbar />
+      
+      {/* Pinned background sequence */}
+      <CanvasSequence />
+
+      {/* Scrollytelling track */}
+      <div ref={containerRef} className="relative w-full h-[500vh] z-10 pointer-events-none">
+        
+        {/* HERO */}
+        <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-end pb-32 px-6">
+          <motion.div 
+            style={{ opacity: heroOpacity, y: heroY }}
+            className="flex flex-col items-center justify-center text-center max-w-3xl pointer-events-auto"
           >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-4 text-white drop-shadow-lg">
+              Sony WH-1000XM6
+            </h1>
+            <p className="text-2xl md:text-3xl font-medium tracking-tight text-white/90 mb-4">
+              Silence, perfected.
+            </p>
+            <p className="text-lg text-white/60 font-light">
+              Flagship wireless noise cancelling, re-engineered for a world that never stops.
+            </p>
+          </motion.div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+
+        {/* ENGINEERING REVEAL */}
+        <div className="sticky top-0 h-screen w-full flex flex-col items-start justify-center px-8 md:px-24">
+          <motion.div 
+            style={{ opacity: engOpacity, y: engY }}
+            className="max-w-md pointer-events-auto"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 mt-16 text-white drop-shadow-md">
+              Precision-engineered for silence.
+            </h2>
+            <div className="space-y-4">
+              <p className="text-lg text-white/60 leading-relaxed font-light">
+                Custom drivers, sealed acoustic chambers, and optimized airflow deliver studio-grade clarity.
+              </p>
+              <p className="text-lg text-white/60 leading-relaxed font-light">
+                Every component is tuned for balance, power, and comfort—hour after hour.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* NOISE CANCELLING */}
+        <div className="sticky top-0 h-screen w-full flex flex-col items-end justify-center px-8 md:px-24">
+          <motion.div 
+            style={{ opacity: ncOpacity, y: ncY }}
+            className="max-w-md text-right pointer-events-auto"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 mt-16 text-white drop-shadow-md">
+              Adaptive noise cancelling, redefined.
+            </h2>
+            <ul className="space-y-4 flex flex-col items-end">
+              <li className="text-lg text-white/60 leading-relaxed font-light flex items-center justify-end gap-3">
+                <span className="w-1 h-1 rounded-full bg-[#00D6FF]"></span>
+                Multi-microphone array listens in every direction.
+              </li>
+              <li className="text-lg text-white/60 leading-relaxed font-light flex items-center justify-end gap-3">
+                <span className="w-1 h-1 rounded-full bg-[#00D6FF]"></span>
+                Real-time noise analysis adapts to your environment.
+              </li>
+              <li className="text-lg text-white/60 leading-relaxed font-light flex items-center justify-end gap-3">
+                <span className="w-1 h-1 rounded-full bg-[#00D6FF]"></span>
+                Your music stays pure—planes, trains, and crowds fade away.
+              </li>
+            </ul>
+          </motion.div>
+        </div>
+
+        {/* SOUND & UPSCALING */}
+        <div className="sticky top-0 h-screen w-full flex flex-col items-start justify-center px-8 md:px-24">
+          <motion.div 
+            style={{ opacity: soundOpacity, y: soundY }}
+            className="max-w-md pointer-events-auto"
+          >
+            <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 mt-16 text-white drop-shadow-md">
+              Immersive, lifelike sound.
+            </h2>
+            <div className="space-y-4">
+              <p className="text-lg text-white/60 leading-relaxed font-light">
+                High-performance drivers unlock detail, depth, and texture in every track.
+              </p>
+              <p className="text-lg text-white/60 leading-relaxed font-light">
+                AI-enhanced upscaling restores clarity to compressed audio, so every note feels alive.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* REASSEMBLY & FINAL CTA */}
+        <div className="sticky top-0 h-screen w-full flex flex-col items-center justify-end pb-32 px-6">
+          <motion.div 
+            style={{ opacity: ctaOpacity, y: ctaY }}
+            className="flex flex-col items-center justify-center text-center max-w-2xl pointer-events-auto bg-[#050505]/40 backdrop-blur-sm p-8 rounded-3xl border border-white/5 shadow-2xl"
+          >
+            <h2 className="text-5xl md:text-6xl font-bold tracking-tight mb-4 text-white p-2">
+              Hear everything.
+              <br />
+              <span className="text-white/40">Feel nothing else.</span>
+            </h2>
+            <p className="text-xl text-white/60 font-light mb-10">
+              WH-1000XM6. Designed for focus, crafted for comfort.
+            </p>
+            
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6">
+              <button className="relative group overflow-hidden rounded-full text-base font-medium px-8 py-4 transition-all duration-300 text-white shadow-[0_0_40px_-10px_rgba(0,80,255,0.5)] hover:shadow-[0_0_60px_-10px_rgba(0,214,255,0.6)] bg-[#050505]">
+                <span className="relative z-10 flex items-center gap-2 tracking-wide">
+                  Experience WH-1000XM6
+                </span>
+                
+                {/* Subtle gradient border */}
+                <div className="absolute inset-0 z-0 p-[2px] bg-gradient-to-r from-[#0050FF] to-[#00D6FF] rounded-full [mask-composite:exclude] mask-image-gradient"></div>
+                {/* Hover glow */}
+                <div className="absolute inset-0 z-0 bg-gradient-to-r from-[#0050FF]/30 to-[#00D6FF]/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full"></div>
+              </button>
+              
+              <a href="#" className="text-white/60 hover:text-white transition-colors duration-300 underline underline-offset-8 decoration-white/20 hover:decoration-white/60 tracking-wider text-sm">
+                See full specs
+              </a>
+            </div>
+            
+            <p className="text-xs text-white/40 mt-8 tracking-widest uppercase">
+              Engineered for airports, offices, and everything in between.
+            </p>
+          </motion.div>
+        </div>
+
+      </div>
+    </main>
   );
 }
